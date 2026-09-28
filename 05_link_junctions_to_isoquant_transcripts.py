@@ -4,13 +4,13 @@ from pathlib import Path
 
 base_dir = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/trans")
 
-tx_chain_file = base_dir / "01_isoquant_transcript_junction_nochain.tsv"
-junction_file = base_dir / "02_all_samples.splice_spanning_junctions.tsv"
-assignment_file = base_dir / "04_isoquant_read_assignments.with_sample.tsv"
+tx_chain_file = base_dir / "isoquant_transcript_junction.tsv"
+junction_file = base_dir / "all_samples.splice_spanning_junctions.tsv"
+assignment_file = base_dir / "isoquant_read_assignments.with_sample.tsv"
 
 # 为了兼容你后面的 06，输出文件名仍然叫这个
-out_read_level = base_dir / "05_isoquant_linked.read_junction_transcript_level.tsv"
-out_support = base_dir / "04_isoquant_linked.transcript_junction_support.tsv"
+out_read_level = base_dir / "isoquant_linked.read_junction_transcript_level.tsv"
+out_support = base_dir / "isoquant_linked.transcript_junction_support.tsv"
 
 tx_chain = pd.read_csv(tx_chain_file, sep="\t", dtype=str)
 junctions = pd.read_csv(junction_file, sep="\t", dtype=str)
@@ -99,7 +99,6 @@ linked = read_junction_assign.merge(
     how="left"
 )
 
-# 判断 read junction 是否在该 transcript model 中
 def check_status(row):
     jc = row.get("junction_chain", None)
     jid = row.get("junction_id", None)
