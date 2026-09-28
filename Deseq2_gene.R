@@ -12,34 +12,29 @@ if (.Platform$OS.type == "windows") {
   )
 }
 # ============================================================
-# 0. 用户参数
+# 0.
 # ============================================================
 
 COUNT_FILE <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/plc_Mock_vs_HBV/",
-  "plc_Mock_vs_HBV/",
   "plc_Mock_vs_HBV.gene_grouped_file_name_counts.tsv"
 )
 
 TPM_FILE <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/plc_Mock_vs_HBV/",
-  "plc_Mock_vs_HBV/",
   "plc_Mock_vs_HBV.gene_grouped_file_name_tpm.tsv"
 )
 
 
 GTF_FILE <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/plc_Mock_vs_HBV/",
-  "plc_Mock_vs_HBV/",
+
   "plc_Mock_vs_HBV.extended_annotation.gtf"
 )
 
-OUTDIR <- "E:/GXY/HIV-HOST/HBV/trans/gene_DESeq2_final7.0"
+OUTDIR <- "gene_DESeq2"
 dir.create(OUTDIR, recursive = TRUE, showWarnings = FALSE)
 
 # 样本列顺序
 SAMPLE_COLS <- c(
-  "mock1","mock2","mock3", "HBV-PLC241205","HBV-PLC241230","HBV-PLC250226"
+  "mock1","mock2","mock3", "HBV-1","HBV-2","HBV-3"
 )
 
 CONDITION <- c("Mock", "Mock", "Mock", "HBV", "HBV", "HBV")
@@ -64,9 +59,6 @@ TOP_HIST_HEIGHT_MM  <- 24
 VOLCANO_HEIGHT_MM   <-130
 COMBINED_HEIGHT_MM  <- TOP_HIST_HEIGHT_MM + VOLCANO_HEIGHT_MM
 
-## 上方柱状图仅用于展示log2FC分布。
-## TRUE时使用平方根坐标压缩中央灰色高峰，使两侧彩色区域更清楚。
-## 柱状图不显示坐标轴，因此不会出现变换后的刻度。
 HISTOGRAM_USE_SQRT_SCALE <- TRUE
 
 USE_FIXED_VOLCANO_LIMITS <- TRUE
@@ -81,18 +73,18 @@ LABEL_X_MARGIN <- 0.60
 LABEL_Y_MARGIN <- 1.00
 
 # 颜色
-UP_SIG_COLOR      <- "#D95C67"   # 上调显著：深红
-UP_LIGHT_COLOR    <- "#E6A0A2"   # 上调：仅adjusted P-value显著，浅红
-DOWN_SIG_COLOR    <- "#2C77C4"   # 下调显著：深蓝
-DOWN_LIGHT_COLOR  <- "#9DBDD9"   # 下调：仅adjusted P-value显著，浅蓝
-NS_COLOR          <- "#CFCFCF"   # 非显著：灰色
+UP_SIG_COLOR      <- "#D95C67"   # 上调显著
+UP_LIGHT_COLOR    <- "#E6A0A2"   # 上调
+DOWN_SIG_COLOR    <- "#2C77C4"   # 下调显著
+DOWN_LIGHT_COLOR  <- "#9DBDD9"   # 下调
+NS_COLOR          <- "#CFCFCF"   # 非显著
 
 AXIS_COLOR <- "#3F3F3F"
 TEXT_COLOR <- "#2F3741"
 FONT_FAMILY <- "Arial"
 
 # ============================================================
-# 1. 工具函数
+# 1
 # ============================================================
 
 clean_label <- function(x) {
@@ -225,7 +217,7 @@ theme_pub <- function() {
 }
 
 # ============================================================
-# 2. 读取输入
+# 2
 # ============================================================
 
 count_df <- readr::read_tsv(COUNT_FILE, show_col_types = FALSE)
@@ -248,7 +240,7 @@ tpm_df <- tpm_df |>
   dplyr::rename(gene_id = !!id_col_tpm)
 
 # ============================================================
-# 3. 基于 GTF 追加 gene_name
+# 3
 # ============================================================
 
 gtf_raw <- readr::read_tsv(
@@ -330,7 +322,7 @@ message("Annotation diagnosis:")
 print(diag_df)
 
 # ============================================================
-# 4. 过滤并构建 DESeq2 输入
+# 4
 # ============================================================
 
 count_mat0 <- count_df |>
@@ -443,7 +435,7 @@ res_df <- res_df |>
   )
 
 # ============================================================
-# 5. 整理火山图数据
+# 5
 # ============================================================
 
 res_df2 <- res_df |>
@@ -536,11 +528,7 @@ readr::write_tsv(
 )
 
 # ============================================================
-# 6. 选择标注基因：上调8个 + 下调8个
-#
-# 不再排除没有正式gene_name的基因。
-# 直接按padj和|log2FC|排序选择，因此显著性最高的ENSG基因
-# 若进入前8名，会继续显示在火山图中。
+# 6. 选择标注基因
 # ============================================================
 
 label_df_up <- res_df2 |>
@@ -587,7 +575,6 @@ readr::write_tsv(
   )
 )
 
-## 专门输出进入最终标注、但没有正式gene symbol的基因
 label_df_without_official_name <- label_df |>
   dplyr::filter(
     !has_official_gene_name
@@ -602,7 +589,7 @@ readr::write_tsv(
 )
 
 # ============================================================
-# 7. 坐标范围与计数
+# 7
 # ============================================================
 
 if (USE_FIXED_VOLCANO_LIMITS) {
@@ -621,10 +608,6 @@ if (USE_FIXED_Y_LIMITS) {
   y_limits <- c(0, ymax)
 }
 
-## 之前上调只显示6个的主要原因：
-## scale_x_continuous(limits = x_limits) 会直接删除范围外的数据。
-## 若8个候选中的两个 log2FC 超出 -4.5~4.5，它们在进入ggrepel前就被删除。
-## 这里根据最终label_df自动扩大范围，且柱状图同步使用同一个x_limits。
 if (
   ENSURE_ALL_LABELS_VISIBLE &&
   nrow(label_df) > 0
@@ -722,13 +705,6 @@ if (
 
 # ============================================================
 # 8. 上方柱状图
-#
-# 设计原则：
-# 1) 与火山图使用完全相同的x_limits和分箱边界；
-# 2) 各类别先统一分箱，再堆叠，避免灰色和彩色柱重叠；
-# 3) 不显示横轴、纵轴、刻度、标题和边框；
-# 4) 可使用平方根坐标压缩中央灰色峰，使两侧彩色柱更明显；
-# 5) 拼图时由patchwork自动对齐两个面板的绘图区。
 # ============================================================
 
 hist_binwidth <- diff(x_limits) / 60
@@ -835,14 +811,12 @@ p_hist_top <- ggplot2::ggplot(
   ggplot2::theme(
     legend.position = "none",
     
-    ## 不显示横坐标轴及横坐标文字
+
     axis.title.x = ggplot2::element_blank(),
     axis.text.x = ggplot2::element_blank(),
     axis.ticks.x = ggplot2::element_blank(),
     axis.line.x = ggplot2::element_blank(),
     
-    ## 纵坐标仅显示 Count、200、400、600
-    ## Count 字体与火山图坐标轴标题一致
     axis.title.y = ggplot2::element_text(
       family = FONT_FAMILY,
       face = "plain",
@@ -855,8 +829,7 @@ p_hist_top <- ggplot2::ggplot(
       size = 9,
       color = TEXT_COLOR
     ),
-    
-    ## 不显示纵轴线和纵轴刻度线
+
     axis.ticks.y = ggplot2::element_blank(),
     axis.line.y = ggplot2::element_blank(),
     
@@ -877,7 +850,6 @@ p_hist_top <- ggplot2::ggplot(
       color = NA
     ),
     
-    ## 上下拼接时几乎不留空隙
     plot.margin = ggplot2::margin(
       t = 0,
       r = 4,
@@ -885,9 +857,7 @@ p_hist_top <- ggplot2::ggplot(
       l = 4,
       unit = "mm"
     )
-  )
-
-## 压缩中央灰色高峰，但不截断任何柱子
+  
 if (HISTOGRAM_USE_SQRT_SCALE) {
   p_hist_top <- p_hist_top +
     ggplot2::scale_y_sqrt(
@@ -909,10 +879,6 @@ if (HISTOGRAM_USE_SQRT_SCALE) {
       )
     )
 }
-
-# ============================================================
-# 9. 火山图（单独输出）
-# ============================================================
 
 p_volcano <- ggplot2::ggplot(
   res_df2,
@@ -1083,9 +1049,6 @@ p_volcano <- ggplot2::ggplot(
       unit = "mm"
     )
   )
-# ============================================================
-# 9.1 输出柱状图统一分箱计数
-# ============================================================
 
 readr::write_tsv(
   hist_count_df,
@@ -1096,10 +1059,7 @@ readr::write_tsv(
 )
 
 # ============================================================
-# 10. 拼接：上方柱状图 + 下方火山图
-#
-# patchwork会按同一列对齐两个panel。
-# 柱状图与火山图使用同一x_limits，因此灰色和彩色区域上下对应。
+# 10
 # ============================================================
 
 p_volcano_combined <- patchwork::wrap_plots(
@@ -1114,10 +1074,10 @@ p_volcano_combined <- patchwork::wrap_plots(
 )
 
 # ============================================================
-# 11. 保存输出
+# 11
 # ============================================================
 
-## 单独保存上方柱状图
+
 save_pub_plot(
   plot_object = p_hist_top,
   output_stem = file.path(
@@ -1139,8 +1099,7 @@ save_pub_plot(
   height_mm = VOLCANO_HEIGHT_MM
 )
 
-## 保存已经上下对齐并拼好的完整图
-## 即使只运行本段代码，也不会因为 COMBINED_HEIGHT_MM 未定义而报错
+
 combined_height_mm <- get0(
   "COMBINED_HEIGHT_MM",
   ifnotfound = get0(
@@ -1172,19 +1131,4 @@ readr::write_tsv(
     OUTDIR,
     "DESeq2_gene_results_with_volcano_class.tsv"
   )
-)
-
-message("Done.")
-message(
-  "拼接图输出：",
-  file.path(
-    OUTDIR,
-    "Volcano_histogram_combined_submission.pdf/png/tiff"
-  )
-)
-message(
-  "柱状图采用统一分箱和堆叠显示，不会再出现灰色和彩色柱覆盖。"
-)
-message(
-  "HISTOGRAM_USE_SQRT_SCALE = TRUE 时，仅压缩柱高显示，不改变原始分箱计数。"
 )
