@@ -1,5 +1,3 @@
-#!/usr/bin/env Rscript
-
 suppressPackageStartupMessages({
   library(readr)
   library(dplyr)
@@ -14,26 +12,6 @@ if (.Platform$OS.type == "windows") {
     Arial = grDevices::windowsFont("Arial")
   )
 }
-## =========================================================
-## Figure 1c — 一致性分析投稿版
-##
-## 与 Figure 1b 统一：
-##   1. Mock：#9DBDD9
-##   2. HBV： #E6A0A2
-##   3. 字体：sans（避免 Windows Arial 字体注册警告）
-##   4. 主面板尺寸：120 × 85 mm
-##   5. 坐标轴标题 9 pt，刻度 8 pt
-##   6. 面板边框 0.62，箱线/点线条统一
-##   7. 不在单独面板内添加标题和面板编号
-##   8. 同时输出 PDF、600 dpi PNG 和 600 dpi TIFF
-##
-## 分析逻辑与原脚本一致：
-##   - counts + TPM 双重过滤
-##   - log2(TPM + 1)
-##   - Spearman 相关性热图
-##   - PCA
-##   - 组内/组间相关性比较
-## =========================================================
 
 
 ## =========================================================
@@ -41,20 +19,15 @@ if (.Platform$OS.type == "windows") {
 ## =========================================================
 
 TRANSCRIPT_TPM_FILE <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/plc_Mock_vs_HBV/",
-  "plc_Mock_vs_HBV/",
   "plc_Mock_vs_HBV.gene_grouped_file_name_tpm.tsv"
 )
 
 TRANSCRIPT_COUNT_FILE <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/plc_Mock_vs_HBV/",
-  "plc_Mock_vs_HBV/",
   "plc_Mock_vs_HBV.gene_grouped_file_name_counts.tsv"
 )
 
 OUTDIR <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/",
-  "consistency_discoveredgene_level_fig"
+  "consistency_discoveredgene_level"
 )
 
 dir.create(
@@ -68,14 +41,13 @@ dir.create(
 ## 1. 样本信息
 ## =========================================================
 
-## 必须与 IsoQuant 表格中的列名完全一致
 sample_cols <- c(
   "mock1",
   "mock2",
   "mock3",
-  "HBV-PLC241205",
-  "HBV-PLC241230",
-  "HBV-PLC250226"
+  "HBV1",
+  "HBV2,
+  "HBV3"
 )
 
 group_info <- data.frame(
@@ -97,9 +69,7 @@ group_info$group <- factor(
 )
 
 
-## =========================================================
-## 2. Figure 1 统一视觉参数
-## =========================================================
+
 
 FONT_FAMILY <- "Arial"
 
@@ -116,14 +86,13 @@ TEXT_COLOR <- "#2F3741"
 BOX_BORDER_COLOR <- "#404040"
 BETWEEN_COLOR <- "#B8B8B8"
 
-## 与 Figure 1b 完全统一的字体和线条规格
+
 AXIS_TITLE_SIZE <- 9.0
 AXIS_TEXT_SIZE <- 8.0
 PANEL_BORDER_WIDTH <- 1.2
 AXIS_TICK_WIDTH <- 0.7
 AXIS_TICK_LENGTH_MM <- 1.5
 
-## Figure 1b 主面板规格
 MAIN_WIDTH_MM  <- 120
 MAIN_HEIGHT_MM <- 85
 
@@ -152,9 +121,6 @@ MIN_TPM_SAMPLES <- 3
 #MIN_TPM <- 1
 #MIN_TPM_SAMPLES <- 3
 
-## =========================================================
-## 4. 投稿版 ggplot 主题
-## =========================================================
 
 theme_figure1 <- function() {
   
@@ -238,9 +204,7 @@ theme_figure1 <- function() {
 }
 
 
-## =========================================================
-## 5. 图形保存函数：不依赖 ragg
-## =========================================================
+
 
 save_ggplot_submission <- function(
     plot_object,
@@ -439,10 +403,6 @@ save_pheatmap_submission <- function(
 }
 
 
-## =========================================================
-## 6. 读取数据
-## =========================================================
-
 transcript_tpm <- read_tsv(
   TRANSCRIPT_TPM_FILE,
   show_col_types = FALSE
@@ -479,10 +439,6 @@ cat(
 )
 
 
-## =========================================================
-## 7. 检查样本列
-## =========================================================
-
 missing_tpm_cols <- setdiff(
   sample_cols,
   colnames(transcript_tpm)
@@ -515,11 +471,6 @@ if (length(missing_count_cols) > 0) {
   )
 }
 
-
-## =========================================================
-## 8. 构建 TPM matrix
-## =========================================================
-
 tpm_df <- transcript_tpm %>%
   dplyr::select(
     transcript_id,
@@ -549,11 +500,6 @@ expr_mat <- as.matrix(
 
 mode(expr_mat) <- "numeric"
 expr_mat[is.na(expr_mat)] <- 0
-
-
-## =========================================================
-## 9. 构建 counts matrix
-## =========================================================
 
 count_df <- transcript_counts %>%
   dplyr::select(
@@ -586,10 +532,6 @@ mode(count_mat) <- "numeric"
 count_mat[is.na(count_mat)] <- 0
 
 
-## =========================================================
-## 10. TPM 和 counts 对齐
-## =========================================================
-
 common_ids <- intersect(
   rownames(expr_mat),
   rownames(count_mat)
@@ -612,11 +554,6 @@ cat(
   length(common_ids),
   "\n"
 )
-
-
-## =========================================================
-## 11. counts + TPM 双重过滤
-## =========================================================
 
 count_keep <- rowSums(
   count_mat >= MIN_COUNT
@@ -695,18 +632,9 @@ write_tsv(
 )
 
 
-## =========================================================
-## 12. log2(TPM + 1)
-## =========================================================
-
 log_expr <- log2(
   expr_filt + 1
 )
-
-
-## =========================================================
-## 13. Spearman correlation heatmap
-## =========================================================
 
 cor_mat <- cor(
   log_expr,
@@ -722,7 +650,6 @@ write.csv(
   )
 )
 
-## 将热图中的原始样本名改为简洁显示名
 display_map <- setNames(
   group_info$display_label,
   group_info$sample
@@ -751,8 +678,7 @@ annotation_colors <- list(
   Group = GROUP_COLORS
 )
 
-## 使用蓝色顺序色阶；
-## 分组颜色仍由顶部/侧边注释条体现
+
 cor_lower <- min(
   cor_mat_display,
   na.rm = TRUE
@@ -834,12 +760,7 @@ save_pheatmap_submission(
 )
 
 
-## =========================================================
-## 14. PCA
-## =========================================================
 
-## 删除跨六个样本完全没有变化的转录本，
-## 避免 prcomp(scale.=TRUE) 因零方差报错
 pca_feature_keep <- apply(
   log_expr,
   1,
@@ -998,10 +919,6 @@ save_ggplot_submission(
   height_mm = MAIN_HEIGHT_MM
 )
 
-
-## =========================================================
-## 15. 组内与组间相关性
-## =========================================================
 
 get_pairwise_cor <- function(
     cor_mat,
@@ -1187,11 +1104,6 @@ save_ggplot_submission(
   height_mm = COR_BOX_HEIGHT_MM
 )
 
-
-## =========================================================
-## 16. 输出过滤参数记录
-## =========================================================
-
 filter_summary <- data.frame(
   parameter = c(
     "MIN_COUNT",
@@ -1222,10 +1134,6 @@ write_tsv(
   )
 )
 
-
-## =========================================================
-## 17. 完成
-## =========================================================
 
 cat(
   "\n[DONE] Discovered transcript-level consistency analysis\n"
