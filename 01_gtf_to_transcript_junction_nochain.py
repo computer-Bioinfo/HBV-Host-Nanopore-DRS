@@ -80,8 +80,6 @@ def main():
                 intron_end = exons[i + 1][0] - 1
 
                 if intron_start <= intron_end:
-                    # 注意：junction_id 不再带 strand
-                    # strand 仍然保留在单独的 strand 列里
                     junction_id = f"{chrom}:{intron_start}-{intron_end}"
                     junctions.append(junction_id)
 
