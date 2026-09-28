@@ -2,12 +2,12 @@
 import pandas as pd
 from pathlib import Path
 
-base_dir = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/trans")
+base_dir = Path("/trans")
 
-junction_file = base_dir / "02_all_samples.splice_spanning_junctions.tsv"
-assignment_file = base_dir / "03_isoquant_read_assignments.clean.tsv"
+junction_file = base_dir / "all_samples.splice_spanning_junctions.tsv"
+assignment_file = base_dir / "isoquant_read_assignments.clean.tsv"
 
-out_file = base_dir / "04_isoquant_read_assignments.with_sample.tsv"
+out_file = base_dir / "isoquant_read_assignments.with_sample.tsv"
 
 junctions = pd.read_csv(junction_file, sep="\t", dtype=str)
 assign = pd.read_csv(assignment_file, sep="\t", dtype=str)
@@ -70,11 +70,9 @@ print(f"Total read assignments: {n_total}")
 print(f"Assignments with sample: {n_with_sample}")
 print(f"Assignments without sample: {n_without_sample}")
 
-# 只保留能分配到 sample 的 reads
-# 这些 reads 才是后面 junction 分析真正需要的 reads
+
 assign2 = assign2[assign2["sample"].notna()].copy()
 
-# sample 放到第一列
 cols = ["sample"] + [c for c in assign2.columns if c != "sample"]
 assign2 = assign2[cols]
 
