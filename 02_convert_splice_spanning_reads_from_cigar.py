@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import re
 import pandas as pd
 from pathlib import Path
@@ -7,29 +6,24 @@ from pathlib import Path
 # 0. 路径
 # ======================================================
 
-base_dir1 = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/mock1/AS/")
-base_dir2 = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/mock2/AS/")
-base_dir3 = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/mock3/AS/")
-base_dir4 = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/hbv-241205/AS/")
-base_dir5 = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/hbv-241230/AS/")
-base_dir6 = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/hbv-250226/AS/")
-base_dir7 = Path("/mnt/gxy/host-virus/HIV-CEll/hbv-plc/trans")
+base_dir1 = Path("/mock1/AS/")
+base_dir2 = Path("/mock2/AS/")
+base_dir3 = Path("/mock3/AS/")
+base_dir4 = Path("/hbv-241205/AS/")
+base_dir5 = Path("/hbv-241230/AS/")
+base_dir6 = Path("/hbv-250226/AS/")
+base_dir7 = Path("/trans")
 
 # ======================================================
 # 1. 每个样本的 CIGAR TSV 文件
 # ======================================================
-# 文件格式：
-# read_id  chrom  start  cigar  mapq
-#
-# 下面文件名按你的真实文件名修改
-
 sample_files = {
     "Mock1": base_dir1/ "splice_spanning_reads.tsv",
     "Mock2": base_dir2/ "splice_spanning_reads.tsv",
     "Mock3": base_dir3/ "splice_spanning_reads.tsv",
-    "HBV241205":  base_dir4/ "splice_spanning_reads.tsv",
-    "HBV241230":  base_dir5/ "splice_spanning_reads.tsv",
-    "HBV250226":  base_dir6/ "splice_spanning_reads.tsv",
+    "HBV1":  base_dir4/ "splice_spanning_reads.tsv",
+    "HBV2":  base_dir5/ "splice_spanning_reads.tsv",
+    "HBV3":  base_dir6/ "splice_spanning_reads.tsv",
 }
 
 out_file = base_dir7 / "02_all_samples.splice_spanning_junctions.tsv"
