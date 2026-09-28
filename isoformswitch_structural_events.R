@@ -9,18 +9,18 @@ sample_info <- tibble::tribble(
   "mock1",          "Mock",
   "mock2",          "Mock",
   "mock3",          "Mock",
-  "HBV-PLC241205",  "HBV",
-  "HBV-PLC241230",  "HBV",
-  "HBV-PLC250226",  "HBV"
+  "HBV1",  "HBV",
+  "HBV2",  "HBV",
+  "HBV3",  "HBV"
 )
 
 counts <- read_tsv(
-  "/mnt/gxy/host-virus/HIV-CEll/hbv-plc/trans/plc_Mock_vs_HBV/plc_Mock_vs_HBV/plc_Mock_vs_HBV.transcript_grouped_file_name_counts.tsv",
+  "plc_Mock_vs_HBV.transcript_grouped_file_name_counts.tsv",
   show_col_types = FALSE
 )
 
 tpm <- read_tsv(
-  "/mnt/gxy/host-virus/HIV-CEll/hbv-plc/trans/plc_Mock_vs_HBV/plc_Mock_vs_HBV/plc_Mock_vs_HBV.transcript_grouped_file_name_tpm.tsv",
+  "plc_Mock_vs_HBV.transcript_grouped_file_name_tpm.tsv",
   show_col_types = FALSE
 )
 
@@ -53,9 +53,9 @@ tpm_matrix <- tpm %>%
 
 design_matrix <- sample_info
 
-gtf_file <- "/mnt/gxy/host-virus/HIV-CEll/hbv-plc/trans/plc_Mock_vs_HBV/plc_Mock_vs_HBV/plc_Mock_vs_HBV.extended_annotation.gtf"
+gtf_file <- "plc_Mock_vs_HBV.extended_annotation.gtf"
 
-filtered_gtf_file <- "/mnt/gxy/host-virus/HIV-CEll/hbv-plc/trans/plc_Mock_vs_HBV/plc_Mock_vs_HBV/plc_Mock_vs_HBV.extended_annotation.quantified_only.gtf"
+filtered_gtf_file <- "plc_Mock_vs_HBV.extended_annotation.quantified_only.gtf"
 
 count_tx <- unique(count_matrix$isoform_id)
 tpm_tx   <- unique(tpm_matrix$isoform_id)
@@ -129,8 +129,7 @@ as_event <- switch_list_splicing$AlternativeSplicingAnalysis
 
 write_tsv(
   as_tibble(as_event),
-  "/mnt/gxy/host-virus/HIV-CEll/hbv-plc/trans/09_IsoQuant_transcript_structural_AS_events.tsv"
+  "IsoQuant_transcript_structural_AS_events.tsv"
 )
 
 message("Done.")
-message("Generated: 09_IsoQuant_transcript_structural_AS_events.tsv")
