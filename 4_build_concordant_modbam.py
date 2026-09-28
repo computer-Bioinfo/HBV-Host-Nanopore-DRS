@@ -16,8 +16,8 @@ def run(cmd, capture=False):
 def main():
     ap = argparse.ArgumentParser(description='Build alignment-concordant primary MM/ML modBAMs.')
     ap.add_argument('--sample-table', default='samples.isoquant_assignment.count_gt0.tsv')
-    ap.add_argument('--read-id-dir', default='16_alignment_concordant_read_ids')
-    ap.add_argument('--outdir', default='17_concordant_modbam')
+    ap.add_argument('--read-id-dir', default='alignment_concordant_read_ids')
+    ap.add_argument('--outdir', default='concordant_modbam')
     ap.add_argument('--threads', type=int, default=18)
     args = ap.parse_args()
 
