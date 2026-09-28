@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 import argparse, re
 from bisect import bisect_right
 from pathlib import Path
