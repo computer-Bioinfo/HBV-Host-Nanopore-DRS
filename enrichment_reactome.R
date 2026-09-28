@@ -10,33 +10,6 @@ suppressPackageStartupMessages({
   library(org.Hs.eg.db)
 })
 
-
-# ============================================================
-# Gene-level Reactome pathway enrichment
-#
-# Formal manuscript version
-#
-# Analyses:
-#   1) All differentially expressed genes      -> Figure 2e
-#   2) Upregulated differentially expressed genes
-#                                              -> Figure S2a
-#   3) Downregulated differentially expressed genes
-#                                              -> Figure S2b
-#
-# DEG definition:
-#   adjusted P < 0.05
-#   |log2FC| > 1
-#
-# Reactome significance:
-#   adjusted P < 0.05
-#
-# IMPORTANT:
-#   If no pathway reaches adjusted P < 0.05,
-#   no formal dotplot will be generated.
-# ============================================================
-
-
-
 # ============================================================
 # 0. User parameters
 # ============================================================
@@ -46,12 +19,10 @@ suppressPackageStartupMessages({
 ## ------------------------------------------------------------
 
 GENE_DE_FILE <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/deseq_fig/gene_DESeq2_final1-0.05_2/",
   "DESeq2_gene_results_with_volcano_class.tsv"
 )
 
 TRANSCRIPT_DE_FILE <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/deseq_fig/transcript_DESeq2_1-0.05fig_2/",
   "transcript_DESeq2_results_with_volcano_class.tsv"
 )
 
@@ -61,8 +32,7 @@ TRANSCRIPT_DE_FILE <- paste0(
 ## ------------------------------------------------------------
 
 OUTDIR <- paste0(
-  "E:/GXY/HIV-HOST/HBV/trans/",
-  "Reactome_gene_level_final_1-0.05"
+  "Reactome_gene_level_final"
 )
 
 dir.create(
@@ -87,10 +57,9 @@ PADJ_CUTOFF   <- 0.05
 ## Number of significant pathways displayed
 ## ------------------------------------------------------------
 
-## Figure 2e
+
 TOP_N_ALL <- 15
 
-## Supplementary Figure S2a/b
 TOP_N_DIRECTION <- 10
 
 
@@ -1673,15 +1642,6 @@ readr::write_tsv(
 # 10. Define analysis-specific background and foreground
 # ============================================================
 
-## ------------------------------------------------------------
-## Background
-##
-## All genes entering the gene-level differential-expression
-## result table with an estimable log2FoldChange.
-##
-## This preserves the analysis-specific gene universe.
-## ------------------------------------------------------------
-
 gene_background <-
   gene_df |>
   dplyr::filter(
@@ -1819,11 +1779,6 @@ print(
 
 
 
-# ============================================================
-# 13. Figure 2e
-# All differentially expressed genes
-# ============================================================
-
 result_gene_all <-
   run_reactome_enrichment(
     
@@ -1836,71 +1791,13 @@ result_gene_all <-
     output_prefix =
       "Gene_DEG_all",
     
-    ## Figure 2e:
-    ## keep 15 pathways unless you decide to reduce it to 10.
+
     top_n_show =
       TOP_N_ALL,
     
     plot_title =
       NULL
   )
-
-
-
-# ============================================================
-# 14. Supplementary Figure S2a
-# Upregulated DEGs
-# ============================================================
-
-result_gene_up <-
-  run_reactome_enrichment(
-    
-    foreground_df =
-      gene_deg_up,
-    
-    background_df =
-      gene_background,
-    
-    output_prefix =
-      "Gene_DEG_up",
-    
-    ## Figure S2a:
-    ## top 10 significant pathways
-    top_n_show =
-      TOP_N_DIRECTION,
-    
-    plot_title =
-      NULL
-  )
-
-
-
-# ============================================================
-# 15. Supplementary Figure S2b
-# Downregulated DEGs
-# ============================================================
-
-result_gene_down <-
-  run_reactome_enrichment(
-    
-    foreground_df =
-      gene_deg_down,
-    
-    background_df =
-      gene_background,
-    
-    output_prefix =
-      "Gene_DEG_down",
-    
-    ## Figure S2b:
-    ## top 10 significant pathways
-    top_n_show =
-      TOP_N_DIRECTION,
-    
-    plot_title =
-      NULL
-  )
-
 
 
 # ============================================================
@@ -2004,138 +1901,4 @@ cat(
 
 print(
   reactome_summary
-)
-
-
-
-# ============================================================
-# 17. Final sanity checks
-# ============================================================
-
-cat(
-  "\n============================================================\n"
-)
-
-cat(
-  "Final DEG counts\n"
-)
-
-cat(
-  "============================================================\n"
-)
-
-
-cat(
-  "All DEGs: ",
-  nrow(gene_deg_all),
-  "\n",
-  sep = ""
-)
-
-cat(
-  "Upregulated DEGs: ",
-  nrow(gene_deg_up),
-  "\n",
-  sep = ""
-)
-
-cat(
-  "Downregulated DEGs: ",
-  nrow(gene_deg_down),
-  "\n",
-  sep = ""
-)
-
-
-cat(
-  "\nCheck: UP + DOWN = "
-)
-
-cat(
-  nrow(gene_deg_up) +
-    nrow(gene_deg_down),
-  "\n"
-)
-
-
-if (
-  nrow(gene_deg_all) !=
-  nrow(gene_deg_up) +
-  nrow(gene_deg_down)
-) {
-  
-  warning(
-    "DEG count mismatch: Gene_DEG_all is not equal to UP + DOWN."
-  )
-}
-
-
-
-# ============================================================
-# 18. Done
-# ============================================================
-
-message(
-  "Done."
-)
-
-message(
-  "Output directory: ",
-  OUTDIR
-)
-
-message(
-  ""
-)
-
-message(
-  "Main manuscript figure:"
-)
-
-message(
-  "  Figure 2e:"
-)
-
-message(
-  "  Gene_DEG_all_Reactome_dotplot.pdf/png/tiff"
-)
-
-message(
-  ""
-)
-
-message(
-  "Supplementary figures:"
-)
-
-message(
-  "  Figure S2a:"
-)
-
-message(
-  "  Gene_DEG_up_Reactome_dotplot.pdf/png/tiff"
-)
-
-message(
-  "  Figure S2b:"
-)
-
-message(
-  "  Gene_DEG_down_Reactome_dotplot.pdf/png/tiff"
-)
-
-message(
-  ""
-)
-
-message(
-  "Important:"
-)
-
-message(
-  "Only pathways with adjusted P < 0.05 are eligible for formal plotting."
-)
-
-message(
-  "If no significant pathway is detected, no dotplot is generated."
 )
